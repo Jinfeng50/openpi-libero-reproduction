@@ -3,9 +3,7 @@
 # One baseline evaluator/server is assigned to each LIBERO suite.
 set -euo pipefail
 
-OPENPI_DIR=${OPENPI_DIR:-/cfsdata/chenjinfeng/projects/openpi}
-PERSONAL_DIR=${PERSONAL_DIR:-/cfsdata/chenjinfeng/projects/openpi-libero-reproduction}
-LIBERO_DIR=${LIBERO_DIR:-/cfsdata/chenjinfeng/projects/LIBERO}
+source "$(dirname -- "${BASH_SOURCE[0]}")/env.sh"
 CONFIG=${CONFIG:-pi05_libero}
 EXP_NAME=${EXP_NAME:?Set EXP_NAME to the checkpoint experiment name}
 CHECKPOINT_STEP=${CHECKPOINT_STEP:-29999}
@@ -13,7 +11,7 @@ N_EPISODES_PER_TASK=${N_EPISODES_PER_TASK:-10}
 SERVER_PORT_BASE=${SERVER_PORT_BASE:-8500}
 GPU_IDS=${GPU_IDS:-"0 1 2 3"}
 RUN_ID=${RUN_ID:-world_model_data_$(date +%Y%m%d_%H%M)}
-EXP_DIR="$PERSONAL_DIR/experiments/$RUN_ID"
+EXP_DIR="$REPO_ROOT/experiments/$RUN_ID"
 CKPT="$OPENPI_DIR/checkpoints/$CONFIG/$EXP_NAME/$CHECKPOINT_STEP"
 TRANSITIONS_DIR="$EXP_DIR/transitions"
 
@@ -27,12 +25,6 @@ if [[ "${#GPUS[@]}" -lt 4 ]]; then
     exit 1
 fi
 
-export OPENPI_DATA_HOME=${OPENPI_DATA_HOME:-/cfsdata/chenjinfeng/openpi_cache}
-export HF_HOME=${HF_HOME:-/cfsdata/chenjinfeng/hf_cache}
-export HF_LEROBOT_HOME=${HF_LEROBOT_HOME:-/cfsdata/chenjinfeng/datasets}
-export TMPDIR=${TMPDIR:-/cfsdata/chenjinfeng/tmp}
-export MUJOCO_GL=${MUJOCO_GL:-egl}
-export PYTHONPATH="$LIBERO_DIR:$OPENPI_DIR/third_party/libero:$PERSONAL_DIR/src${PYTHONPATH:+:$PYTHONPATH}"
 
 mkdir -p "$EXP_DIR/logs" "$EXP_DIR/videos" "$TRANSITIONS_DIR"
 SUMMARY="$EXP_DIR/collection_summary.csv"
@@ -43,6 +35,9 @@ declare -a JOB_PIDS=()
 declare -a JOB_NAMES=()
 cleanup() {
     local pid
+    for pid in "${JOB_PIDS[@]:-}"; do
+        [[ -n "$pid" ]] && kill "$pid" 2>/dev/null || true
+    done
     for pid in "${SERVER_PIDS[@]:-}"; do
         if [[ -n "$pid" ]] && kill -0 "$pid" 2>/dev/null; then
             kill "$pid" 2>/dev/null || true
@@ -52,7 +47,9 @@ cleanup() {
         [[ -n "$pid" ]] && wait "$pid" 2>/dev/null || true
     done
 }
-trap cleanup EXIT INT TERM
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
 
 server_ready() {
     local port=$1
@@ -66,7 +63,8 @@ start_server() {
     local log=$3
     (
         cd "$OPENPI_DIR"
-        CUDA_VISIBLE_DEVICES="$gpu" uv run scripts/serve_policy.py \
+        export CUDA_VISIBLE_DEVICES="$gpu"
+        exec "$OPENPI_DIR/.venv/bin/python" scripts/serve_policy.py \
             --port "$port" \
             policy:checkpoint \
             --policy.config="$CONFIG" \
@@ -83,12 +81,12 @@ run_job() {
     mkdir -p "$video_dir"
     (
         cd "$OPENPI_DIR"
-        uv run python "$PERSONAL_DIR/scripts/eval_libero_temporal.py" \
+        exec "$EVAL_PYTHON" "$REPO_ROOT/scripts/eval_libero.py" \
             --host localhost \
             --port "$port" \
             --task-suite-name "$suite" \
             --num-trials-per-task "$N_EPISODES_PER_TASK" \
-            --video-out-path "$video_dir" \
+            --output-dir "$video_dir/results" --video-out-path "$video_dir" \
             --controller baseline \
             --record-transitions "$TRANSITIONS_DIR"
     ) > "$log" 2>&1 &
@@ -150,7 +148,7 @@ for suite in "${SUITES[@]}"; do
         echo "Incomplete $suite: expected $expected episodes, got $episodes" >&2
         exit 1
     }
-    transitions=$(python3 - "$TRANSITIONS_DIR" "$suite" <<'PY'
+    transitions=$("$EVAL_PYTHON" - "$TRANSITIONS_DIR" "$suite" <<'PY'
 import pathlib
 import sys
 import numpy as np

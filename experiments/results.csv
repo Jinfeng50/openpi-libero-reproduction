@@ -1,2 +1,2 @@
 date,exp_name,eval_run_id,checkpoint,spatial,object,goal,libero_10,average,episodes_per_suite,total_episodes
-2026-06-12,pi05_libero_2gpu_20260610_1529,post_train_eval_20260612_1120,/cfsdata/chenjinfeng/projects/openpi/checkpoints/pi05_libero/pi05_libero_2gpu_20260610_1529/29999,0.984,0.984,0.968,0.918,0.9635,500,2000
+2026-06-12,pi05_libero_2gpu_20260610_1529,post_train_eval_20260612_1120,checkpoints/pi05_libero/pi05_libero_2gpu_20260610_1529/29999,0.984,0.984,0.968,0.918,0.9635,500,2000

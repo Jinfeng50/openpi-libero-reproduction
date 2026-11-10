@@ -10,33 +10,6 @@ import torch
 from .world_model import FrozenResNet18Encoder, LatentChangeCritic, hashed_text_features
 
 
-def gate_world_model_choice(
-    scores: np.ndarray,
-    uncertainty: np.ndarray,
-    *,
-    margin_threshold: float,
-    uncertainty_threshold: float,
-) -> tuple[bool, float, float]:
-    """Accept a world-model choice only with enough candidates and confidence."""
-
-    scores = np.asarray(scores, dtype=np.float32)
-    uncertainty = np.asarray(uncertainty, dtype=np.float32)
-    if scores.ndim != 1 or uncertainty.ndim != 1 or len(scores) != len(uncertainty):
-        raise ValueError("scores and uncertainty must be equal-length vectors")
-    if not len(scores) or not np.isfinite(scores).all() or not np.isfinite(uncertainty).all():
-        raise ValueError("scores and uncertainty must be non-empty and finite")
-    if margin_threshold < 0 or uncertainty_threshold < 0:
-        raise ValueError("gate thresholds must be non-negative")
-    best_index = int(np.argmax(scores))
-    best_uncertainty = float(uncertainty[best_index])
-    if len(scores) < 2:
-        return False, 0.0, best_uncertainty
-    ranked = np.sort(scores)
-    margin = float(ranked[-1] - ranked[-2])
-    accepted = margin >= margin_threshold and best_uncertainty <= uncertainty_threshold
-    return accepted, margin, best_uncertainty
-
-
 def align_action_chunk(action_chunk: np.ndarray, offset: int, horizon: int) -> np.ndarray:
     """Align a chunk to the current timestep and pad its short tail."""
 

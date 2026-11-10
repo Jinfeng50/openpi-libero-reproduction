@@ -14,8 +14,8 @@ import numpy as np
 import torch
 from torch.utils.data import DataLoader
 
-PERSONAL_ROOT = pathlib.Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(PERSONAL_ROOT / "src"))
+REPO_ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO_ROOT / "src"))
 from openpi_libero_reproduction.world_model import LatentChangeCritic
 from openpi_libero_reproduction.world_model_data import (
     LatentTransitionDataset,

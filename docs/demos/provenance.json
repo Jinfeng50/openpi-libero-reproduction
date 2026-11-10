@@ -1,0 +1,28 @@
+[
+  {
+    "file": "libero_spatial_success.mp4",
+    "source_filename": "rollout_pick_up_the_black_bowl_on_the_wooden_cabinet_and_place_it_on_the_plate_success.mp4",
+    "source_run": "baseline_official_50ep_20260607_1246",
+    "checkpoint": "gs://openpi-assets/checkpoints/pi05_libero",
+    "suite": "libero_spatial",
+    "task": "pick up the black bowl on the wooden cabinet and place it on the plate",
+    "outcome": "success",
+    "client_seed": 7,
+    "episode_index": null,
+    "sha256": "8f9ebe6841df5fa4bee9f0554ade71e9cdc0264bc8a547523c8dd0b8b0fb1d83",
+    "selection": "illustrative success/failure; not a random sample; episode index absent from upstream filename"
+  },
+  {
+    "file": "libero_spatial_failure.mp4",
+    "source_filename": "rollout_pick_up_the_black_bowl_on_the_wooden_cabinet_and_place_it_on_the_plate_failure.mp4",
+    "source_run": "baseline_official_50ep_20260607_1246",
+    "checkpoint": "gs://openpi-assets/checkpoints/pi05_libero",
+    "suite": "libero_spatial",
+    "task": "pick up the black bowl on the wooden cabinet and place it on the plate",
+    "outcome": "failure",
+    "client_seed": 7,
+    "episode_index": null,
+    "sha256": "dd200e3d56bf0fad64b293a54803ee27d4ccde7317308aa5b2c987b8c7146b00",
+    "selection": "illustrative success/failure; not a random sample; episode index absent from upstream filename"
+  }
+]

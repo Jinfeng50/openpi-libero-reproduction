@@ -1,64 +1,40 @@
-# Results Ledger
+# Results
 
-## Official checkpoint reproduction
+## Completed original LIBERO evaluations
 
-Protocol: openpi `examples/libero/main.py`, seed 7, replan steps 5, 50
-episodes per task, 10 tasks per suite. Full logs are in
-`experiments/baseline_official_50ep_20260607_1246/`.
-
-| Suite | Episodes | Success rate |
-|---|---:|---:|
-| `libero_spatial` | 500 | 0.982 |
-| `libero_object` | 500 | 0.988 |
-| `libero_goal` | 500 | 0.968 |
-| `libero_10` | 500 | 0.926 |
-| **Average** | **2,000** | **0.9660** |
-
-## Full fine-tuning
-
-Run: `pi05_libero_2gpu_20260610_1529`
-Checkpoint: `/cfsdata/chenjinfeng/projects/openpi/checkpoints/pi05_libero/pi05_libero_2gpu_20260610_1529/29999`
-Evaluation: `experiments/post_train_eval_20260612_1120/`
-
-| Suite | Episodes | Success rate |
-|---|---:|---:|
-| `libero_spatial` | 500 | 0.984 |
-| `libero_object` | 500 | 0.984 |
-| `libero_goal` | 500 | 0.968 |
-| `libero_10` | 500 | 0.918 |
-| **Average** | **2,000** | **0.9635** |
-
-The run took approximately 28.4 hours including checkpoint finalization. The
-single `EGL_NOT_INITIALIZED` cleanup message occurred after the final success
-rate and episode count had been printed; the logs contain all 500 episodes for
-each suite.
-
-## DGTE
-
-The formal paired run used the fine-tuned `29999` checkpoint, seed 7, replan
-steps 5, 50 episodes per task, and 10 tasks per suite. Baseline and DGTE were
-evaluated independently with the same protocol:
-
-| Controller | Spatial | Object | Goal | LIBERO-10 | Average |
+| Checkpoint | Spatial | Object | Goal | LIBERO-10 | Mean |
 |---|---:|---:|---:|---:|---:|
-| baseline | 0.968 | 0.976 | 0.968 | 0.918 | **0.9575** |
-| DGTE | 0.978 | 0.976 | 0.966 | 0.934 | **0.9635** |
-| DGTE - baseline | +0.010 | 0.000 | -0.002 | +0.016 | **+0.0060** |
+| Official pi0.5, independently reproduced | 98.2% | 98.8% | 96.8% | 92.6% | 96.60% |
+| pi05_base → LIBERO, full fine-tune | 98.4% | 98.4% | 96.8% | 91.8% | 96.35% |
 
-Every controller/suite row contains 500 episodes (4,000 episodes total). The
-tracked source is
-`experiments/dgte_ablation_parallel_20260818_2055_sr_summary.csv`; full logs and
-videos remain under the corresponding ignored experiment directory. The
-observed 0.60-point mean gain is not evidence of uniform improvement: Goal
-decreased slightly and Object was unchanged.
+Each row has 500 episodes per suite and 2,000 overall, seed 7. Equal suite
+sizes make the macro mean equal to pooled success rate. The fine-tuning run
+used 2×A800-80GB, batch 64, 30,000 steps and about 28.4 hours. These rows are
+independent evaluations, not a paired superiority test.
 
-Pairing outcomes by task, initial-state index, and episode order gives 68 cases
-where baseline failed and DGTE succeeded versus 56 cases in the opposite
-direction. The two-sided exact McNemar test gives `p=0.323248`, so the aggregate
-difference is not statistically significant at 0.05. Suite-level paired counts
-are archived in
-`experiments/dgte_ablation_parallel_20260818_2055_paired_counts.csv`.
+Sources: [official](../experiments/baseline_official.csv),
+[fine-tune](../experiments/pi05_libero_2gpu_20260610_1529_eval_sr_summary.csv),
+[training ledger](../experiments/results.csv). Checkpoint values in the ledger
+are logical relative identifiers, not downloadable files. Fine-tuned weights
+and complete raw logs are not publicly bundled here.
 
-The baseline values in this paired run should be used for the DGTE delta. They
-are kept separate from the earlier fine-tuning evaluation because that run
-used a different evaluator process and execution schedule.
+![Original LIBERO results](figures/libero_sr_comparison.png)
+
+Regenerate with `python scripts/plot_results.py`; all values are read from CSV.
+Bars use a 0–100% axis. Intervals are 95% Wilson intervals treating episodes as
+Bernoulli trials; task/seed dependence is not modeled and the intervals are not
+a paired significance test.
+
+## Research extension
+
+The independent latent-critic pilots were negative: original selector
+95.75% → 94.25%, aligned selector 96.50% → 95.25%, each with 400 episodes per
+controller. See [the research record](world_model_direction.md) for paired
+statistics and limitations.
+
+## Variants
+
+LIBERO-Plus and LIBERO-90 have evaluation entry points but no completed results
+in this repository. Missing results are not zero scores. Keep variant tables
+separate and aggregate Plus with episode counts rather than averaging unequal
+suite percentages.

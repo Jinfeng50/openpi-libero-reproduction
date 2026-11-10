@@ -11,8 +11,8 @@ import sys
 import torch
 from torch.utils.data import DataLoader
 
-PERSONAL_ROOT = pathlib.Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(PERSONAL_ROOT / "src"))
+REPO_ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO_ROOT / "src"))
 from openpi_libero_reproduction.world_model import LatentChangeCritic, critic_loss
 from openpi_libero_reproduction.world_model_data import (
     LatentTransitionDataset,
@@ -35,7 +35,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--action-source",
         choices=("action_chunk", "selected_actions"),
-        default="action_chunk",
+        default="selected_actions",
         help="action sequence aligned with the future target",
     )
     return parser.parse_args()

@@ -10,8 +10,8 @@ import sys
 import numpy as np
 import torch
 
-PERSONAL_ROOT = pathlib.Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(PERSONAL_ROOT / "src"))
+REPO_ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO_ROOT / "src"))
 from openpi_libero_reproduction.transition_dataset import load_episode_shard
 from openpi_libero_reproduction.world_model import FrozenResNet18Encoder
 
@@ -59,10 +59,6 @@ def main() -> None:
             "action_chunk",
             "selected_actions",
             "terminal_within_horizon",
-            "gate_accepted",
-            "gate_margin",
-            "gate_uncertainty",
-            "gate_candidate_count",
             "episode_success",
             "prompt",
             "suite",

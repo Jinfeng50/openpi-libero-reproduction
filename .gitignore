@@ -32,3 +32,9 @@ Thumbs.db
 *.bag
 *.h5
 *.tfrecord*
+
+# Local environments and optional benchmark checkout
+.venv-*/
+third_party/LIBERO-plus/
+# Small public demonstration assets are intentionally versioned.
+!docs/demos/*.mp4

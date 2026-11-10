@@ -1,53 +1,22 @@
-# π0.5 LIBERO Official Checkpoint Baseline
+# Official checkpoint reproduction
 
-## Protocol
+Checkpoint: `gs://openpi-assets/checkpoints/pi05_libero`.
+The archived upstream-client evaluation used seed 7, five executed actions per
+replan, 50 trials/task and 10 tasks/suite.
 
-Source: openpi `examples/libero/main.py` and `examples/libero/README.md`.
-
-- Checkpoint: `gs://openpi-assets/checkpoints/pi05_libero`, mirrored locally at `/cfsdata/chenjinfeng/models/openpi/pi05_libero`
-- Evaluation script: `examples/libero/main.py`
-- Trials: 50 episodes per task
-- Tasks: 10 tasks per suite
-- Episodes: 500 episodes per suite, 2000 episodes total
-- Seed: 7
-- Replan steps: 5
-- Image resize: 224
-
-## Official Reference
-
-| Model | Spatial | Object | Goal | Libero 10 | Average |
-|---|:-:|:-:|:-:|:-:|:-:|
-| π0.5 @ 30k official ckpt | 98.8 | 98.2 | 98.0 | 92.4 | 96.85 |
-
-## My Previous Quick Check (Not Official Protocol)
-
-This was run with 10 episodes per task, so it is only a sanity check.
-
-| Suite | Episodes | Success Rate |
+| Suite | Successes / episodes | Success rate |
 |---|---:|---:|
-| Spatial | 100 | 99.0 |
-| Object | 100 | 100.0 |
-| Goal | 100 | 97.0 |
-| Libero 10 | 100 | 94.0 |
+| Spatial | 491 / 500 | 98.2% |
+| Object | 494 / 500 | 98.8% |
+| Goal | 484 / 500 | 96.8% |
+| LIBERO-10 | 463 / 500 | 92.6% |
+| Total | 1,932 / 2,000 | 96.60% |
 
-## My Official-Protocol Reproduction
+The machine-readable record is [baseline_official.csv](../experiments/baseline_official.csv).
+It transcribes the historical documented aggregate results; full raw logs and
+model weights are not distributed in this Git repository. Selected real
+rollouts and their provenance are available in [demos](demos/README.md).
 
-Completed run:
-
-- Results: `/cfsdata/chenjinfeng/projects/openpi-libero-reproduction/experiments/baseline_official_50ep_20260607_1246`
-- Videos: `/cfsdata/chenjinfeng/datasets/eval_videos/baseline_official_50ep_20260607_1246`
-
-| Suite | Episodes | openpi Reference | Mine | Delta |
-|---|---:|---:|---:|---:|
-| Spatial | 500 | 98.8 | 98.2 | -0.6 |
-| Object | 500 | 98.2 | 98.8 | +0.6 |
-| Goal | 500 | 98.0 | 96.8 | -1.2 |
-| Libero 10 | 500 | 92.4 | 92.6 | +0.2 |
-| **Average** | 2000 | **96.85** | **96.60** | **-0.25** |
-
-## Notes
-
-- Do not pass `--args.num-trials-per-task 10` for official comparison.
-- Evaluating official ckpt should use the checkpoint-bundled normalization stats.
-- The final log line must contain `Total episodes: 500` for each suite.
-- EGL cleanup warnings at process exit are harmless if total success rate and episode count were printed.
+Follow [setup.md](setup.md) for a fresh installation and public-checkpoint
+smoke test. New runtime/library versions and policy RNG sequences can change
+results. These numbers are an independent reproduction, not the paper's table.

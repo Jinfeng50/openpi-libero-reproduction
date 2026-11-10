@@ -1,0 +1,16 @@
+# Simulator client; keep JAX/openpi training in the separate upstream environment.
+numpy==1.26.4
+robosuite==1.4.1
+mujoco==2.3.7
+bddl==3.6.0
+gym==0.26.2
+imageio[ffmpeg]>=2.36,<3
+opencv-python==4.10.0.84
+torch==2.7.1
+torchvision==0.22.1
+einops>=0.8,<1
+PyYAML>=6,<7
+tqdm>=4.66,<5
+matplotlib>=3.7,<4
+easydict>=1.9,<2
+cloudpickle>=2,<4
