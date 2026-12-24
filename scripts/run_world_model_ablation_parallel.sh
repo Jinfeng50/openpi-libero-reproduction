@@ -45,11 +45,6 @@ if [[ "$JOB_TIMEOUT_SECONDS" -le 0 ]]; then
     exit 1
 fi
 
-
-mkdir -p "$EXP_DIR/logs" "$EXP_DIR/videos" "$EXP_DIR/transitions"
-SUMMARY="$EXP_DIR/sr_summary.csv"
-echo "date,run_id,checkpoint,controller,suite,episodes,success_rate" > "$SUMMARY"
-
 read -r -a CONTROLLERS <<< "${CONTROLLERS:-baseline world_model}"
 for controller in "${CONTROLLERS[@]}"; do
     case "$controller" in
@@ -61,6 +56,17 @@ if [[ "${#CONTROLLERS[@]}" -eq 0 ]]; then
     echo "CONTROLLERS must contain at least one controller" >&2
     exit 1
 fi
+
+# Only two names are valid. Repeated jobs would share logs and transition shards.
+if [[ "${#CONTROLLERS[@]}" -gt 2 ||
+      ( "${#CONTROLLERS[@]}" -eq 2 && "${CONTROLLERS[0]}" == "${CONTROLLERS[1]}" ) ]]; then
+    echo "Duplicate controller in CONTROLLERS: ${CONTROLLERS[*]}" >&2
+    exit 1
+fi
+
+mkdir -p "$EXP_DIR/logs" "$EXP_DIR/videos" "$EXP_DIR/transitions"
+SUMMARY="$EXP_DIR/sr_summary.csv"
+echo "date,run_id,checkpoint,controller,suite,episodes,success_rate" > "$SUMMARY"
 
 declare -a SERVER_PIDS=()
 declare -a JOB_PIDS=()
@@ -217,10 +223,9 @@ done
 echo "World-model paired ablation complete: $SUMMARY"
 cat "$SUMMARY"
 if [[ "${#CONTROLLERS[@]}" -eq 2 ]]; then
+    # The analyzer's default roles match directory names regardless of launch order.
     "$EVAL_PYTHON" "$REPO_ROOT/scripts/analyze_world_model_ablation.py" \
         --transition-root "$EXP_DIR/transitions" \
-        --baseline-controller "${CONTROLLERS[0]}" \
-        --world-model-controller "${CONTROLLERS[1]}" \
         --output-csv "$EXP_DIR/paired_counts.csv"
 else
     echo "Skipping paired-count analysis: expected exactly two controllers, got ${#CONTROLLERS[@]}" >&2
